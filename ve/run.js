@@ -674,13 +674,15 @@ lang: ja${imageField}
     content = `${frontMatter}\n\n${body}`;
     console.log(`[llm] Article generated successfully`);
   } catch (err) {
-    console.log(`[llm] Failed: ${err.message}, falling back to template`);
-    content = createFallbackArticle(date, keyword, imagePath);
+    throw new Error(`Article generation failed; refusing to publish a template: ${err.message}`);
   }
 
   // Resolve [INTERNAL: slug] → actual links, append related posts section
   const postIndex = buildPostIndex();
   content = resolveInternalLinks(content, postIndex);
+  // 未解決のプレースホルダーを読者に表示しない。
+  content = content.replace(/\[INTERNAL:\s*([^\]]+)\]/g, "$1");
+  content = content.replace(/\[AFF_LINK:\s*([^\]]+)\]/g, "$1");
   content += buildRelatedSection(keyword, postIndex);
 
   fs.writeFileSync(postFile, content, "utf8");
@@ -869,7 +871,7 @@ async function main() {
     newPosts = result.created ? 1 : 0;
     articleTitle = result.title;
   } else {
-    console.log(`[info] All keywords exhausted, skipping post creation`);
+    throw new Error("All keywords exhausted; add new topics before publishing");
   }
 
   generateContentSupportPack(date, keyword);
