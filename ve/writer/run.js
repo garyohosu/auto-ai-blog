@@ -36,6 +36,7 @@ const POSTS_DIR = path.join(ROOT_DIR, '_posts');
 
 // OpenAI API configuration (if available)
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+const REQUIRE_CODEX = process.env.REQUIRE_CODEX === 'true';
 const USE_MOCK = false; // Always try LLM (CLI tools or API), fall back to mock on failure
 
 // CLI execution helper
@@ -221,6 +222,9 @@ ${soul}${retryInstructions}
     return response;
   } catch (error) {
     log(`⚠️  OpenAI API error: ${error.message}`);
+    if (REQUIRE_CODEX) {
+      throw new Error(`Codex generation is required but unavailable: ${error.message}`);
+    }
     log('Falling back to mock content...');
     return generateMockArticle(keyword);
   }

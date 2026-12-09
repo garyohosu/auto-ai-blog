@@ -27,12 +27,12 @@ AI副業ブログの完全自動運営システム。
 ### 環境変数（オプション）
 
 ```bash
-# OpenAI Images で画像生成する場合（任意）
-export OPENAI_API_KEY="sk-..."
+# OpenAI Images で画像生成する場合（任意・Codex用キーとは別）
+export OPENAI_IMAGES_API_KEY="sk-..."
 ```
 
 > **テキスト生成**は Codex CLI のログイン済みセッションで実行します。GitHub Actionsでは `OPENAI_API_KEY` Secret が必要です。
-> **画像生成**は `OPENAI_API_KEY` がある場合だけOpenAI Imagesを使い、未設定または失敗時はプレースホルダー画像を使います。
+> **画像生成**は `OPENAI_IMAGES_API_KEY` がある場合だけOpenAI Imagesを使い、未設定または失敗時はプレースホルダー画像を使います。
 > どちらも未設定の場合は 1×1 のプレースホルダー画像が使われます。
 
 ### 実行手順
