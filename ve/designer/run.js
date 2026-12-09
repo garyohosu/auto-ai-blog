@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
  * Designer Agent - Hero Image Generation
- * 優先順: Gemini API (無料) → OpenAI API → モック画像(1x1 PNG)
+ * 優先順: OpenAI Images API → モック画像(1x1 PNG)
  *
  * 環境変数:
- *   GOOGLE_API_KEY (or GEMINI_API_KEY) : Gemini Imagen 使用（無料枠 1500回/日）
- *   OPENAI_API_KEY                     : OpenAI gpt-image-1 使用（フォールバック）
+ *   OPENAI_API_KEY : OpenAI gpt-image-1 使用（未設定時はモック画像）
  */
 
 const fs   = require('fs');
@@ -16,7 +15,6 @@ const BASE_DIR    = path.join(__dirname, '../..');
 const CONTEXT_FILE = path.join(__dirname, '../context.json');
 const IMAGES_DIR  = path.join(BASE_DIR, 'assets/images');
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
 
 function log(msg) { console.log(`[Designer Agent] ${msg}`); }
 
@@ -95,56 +93,6 @@ function buildImagePrompt(keyword) {
 }
 
 // ---------------------------------------------------------------------------
-// Gemini API 画像生成（無料枠: 1500回/日）
-// モデル: gemini-2.0-flash-exp-image-generation
-// ---------------------------------------------------------------------------
-function callGeminiImagesAPI(prompt, filepath) {
-  return new Promise((resolve, reject) => {
-    if (!GOOGLE_API_KEY) {
-      reject(new Error('GOOGLE_API_KEY not set'));
-      return;
-    }
-
-    const body = JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseModalities: ['IMAGE', 'TEXT'] },
-    });
-
-    const req = https.request(
-      {
-        hostname: 'generativelanguage.googleapis.com',
-        path: `/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${GOOGLE_API_KEY}`,
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      },
-      (res) => {
-        let data = '';
-        res.on('data', (chunk) => (data += chunk));
-        res.on('end', () => {
-          try {
-            const json = JSON.parse(data);
-            const parts = json.candidates?.[0]?.content?.parts || [];
-            const imgPart = parts.find(p => p.inlineData?.mimeType?.startsWith('image/'));
-            if (imgPart?.inlineData?.data) {
-              const buffer = Buffer.from(imgPart.inlineData.data, 'base64');
-              fs.writeFileSync(filepath, buffer);
-              resolve(true);
-            } else {
-              reject(new Error(`Gemini image API error: ${data.slice(0, 300)}`));
-            }
-          } catch (e) {
-            reject(e);
-          }
-        });
-      }
-    );
-    req.on('error', reject);
-    req.write(body);
-    req.end();
-  });
-}
-
-// ---------------------------------------------------------------------------
 // OpenAI Images API 呼び出し
 // ---------------------------------------------------------------------------
 function callImagesAPI(prompt, filepath) {
@@ -192,22 +140,21 @@ function callImagesAPI(prompt, filepath) {
 }
 
 // ---------------------------------------------------------------------------
-// 画像生成: Gemini API → OpenAI API → モック の優先順で試みる
+// 画像生成: OpenAI API → モック の優先順で試みる
 // ---------------------------------------------------------------------------
 async function generateImageWithFallback(prompt, filepath, filename) {
-  // 1. Gemini API（無料枠: 1500回/日）
-  if (GOOGLE_API_KEY) {
+  if (OPENAI_API_KEY) {
     try {
-      log(`📡 Gemini で画像生成中: ${filename}`);
-      await callGeminiImagesAPI(prompt, filepath);
-      log(`✅ Gemini 画像生成完了: ${filename} (${fs.statSync(filepath).size} bytes)`);
+      log(`📡 OpenAI Images で画像生成中: ${filename}`);
+      await callImagesAPI(prompt, filepath);
+      log(`✅ OpenAI 画像生成完了: ${filename} (${fs.statSync(filepath).size} bytes)`);
       return;
     } catch (err) {
-      log(`⚠️ Gemini API エラー: ${err.message}`);
+      log(`⚠️ OpenAI Images API エラー: ${err.message}`);
     }
   }
 
-  // 2. モック画像
+  // APIキー未設定またはAPI失敗時はモック画像
   log(`📌 API キー未設定 → モック画像を使用: ${filename}`);
   createMockImage(filepath);
 }
@@ -281,7 +228,7 @@ async function main() {
 
         if (fs.existsSync(inlineImagePath) && fs.statSync(inlineImagePath).size > 100) {
           log(`⏭ インライン画像${idx} 既存スキップ: ${inlineFilename}`);
-        } else if (GOOGLE_API_KEY) {
+        } else if (OPENAI_API_KEY) {
           const inlinePrompt =
             `Professional blog illustration for a tech article: ${description}. ` +
             `Clean modern design, suitable for Japanese tech blog, informative and visually clear, ` +
@@ -336,8 +283,8 @@ async function main() {
       agent: 'designer',
       timestamp: new Date().toISOString(),
       duration: parseFloat(((Date.now() - startTime) / 1000).toFixed(2)),
-      real_image: GOOGLE_API_KEY ? true : false,
-      image_provider: GOOGLE_API_KEY ? 'gemini' : 'mock',
+      real_image: Boolean(OPENAI_API_KEY),
+      image_provider: OPENAI_API_KEY ? 'openai' : 'mock',
     });
     fs.writeFileSync(CONTEXT_FILE, JSON.stringify(context, null, 2), 'utf8');
 

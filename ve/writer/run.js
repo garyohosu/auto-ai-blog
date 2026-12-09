@@ -42,13 +42,13 @@ const USE_MOCK = false; // Always try LLM (CLI tools or API), fall back to mock 
 const { execSync } = require('child_process');
 
 /**
- * ローカルCLIでLLMを呼び出す（Claude Code CLI / Gemini CLI）
+ * ローカルCLIでLLMを呼び出す（Codex CLI / Claude Code CLI）
  * 定額サブスクリプション対応・API費用不要
  */
 function callCLI(prompt) {
   const cliTools = [
+    { name: 'codex', args: ['exec', '-'] },
     { name: 'claude', args: ['--print'] },
-    { name: 'gemini', args: [] },
   ];
 
   for (const { name, args } of cliTools) {
@@ -285,7 +285,7 @@ async function mockOpenAICall(prompt) {
     log(`⚠️ CLI tools not available: ${cliErr.message}`);
   }
 
-  throw new Error('No LLM available. Please install claude or gemini CLI.');
+  throw new Error('No LLM available. Please log in to Codex CLI or install claude CLI.');
 }
 
 /**

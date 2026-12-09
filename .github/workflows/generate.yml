@@ -1,0 +1,70 @@
+name: Generate daily article
+
+on:
+  schedule:
+    # 07:00 JST (22:00 UTC, previous day)
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Generate and validate without committing"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: auto-ai-blog-generation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Codex CLI
+        run: npm install --global @openai/codex
+
+      - name: Verify Codex CLI
+        run: codex --version
+
+      - name: Generate article with Codex
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CODEX_HOME: ${{ runner.temp }}/codex
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "OPENAI_API_KEY repository secret is required for the GitHub runner."
+            exit 1
+          fi
+          bash run-local.sh --no-push
+
+      - name: Validate generated content
+        run: |
+          test -n "$(find _posts -maxdepth 1 -type f -name '*.md' -newermt '20 minutes ago' -print -quit)" \
+            || { echo "No new article was generated"; exit 1; }
+          node --check ve/writer/run.js
+          node --check ve/orchestrator.js
+
+      - name: Commit and push
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "virtual-employee-bot"
+          git config user.email "virtual-employee-bot@users.noreply.github.com"
+          git add _posts/ ve/ assets/
+          git diff --cached --quiet || git commit -m "ve: generate daily article $(date -u +%F)"
+          git push
+

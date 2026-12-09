@@ -7,8 +7,8 @@
 #   bash run-local.sh --no-push  # git push を省略（デバッグ用）
 #
 # 必要ツール（いずれか1つ以上）:
+#   - codex CLI (OpenAI)       : https://github.com/openai/codex
 #   - claude CLI (Claude Code) : https://claude.ai/download
-#   - gemini CLI               : https://github.com/google-gemini/gemini-cli
 # オプション:
 #   - OPENAI_API_KEY 環境変数が設定されていれば画像生成にも使用
 
@@ -30,14 +30,14 @@ echo "=============================================="
 echo ""
 
 # LLMツール確認
-if command -v claude &>/dev/null; then
+if command -v codex &>/dev/null; then
+  echo "[info] Codex CLI: OK"
+elif command -v claude &>/dev/null; then
   echo "[info] Claude CLI: OK"
-elif command -v gemini &>/dev/null; then
-  echo "[info] Gemini CLI: OK"
 elif [ -n "$OPENAI_API_KEY" ]; then
   echo "[info] OpenAI API key: OK (fallback)"
 else
-  echo "[warn] No LLM tool found. Install claude or gemini CLI."
+  echo "[warn] No LLM tool found. Log in to Codex CLI or install claude CLI."
   echo "       Template articles will be generated instead."
 fi
 

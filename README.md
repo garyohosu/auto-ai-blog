@@ -1,7 +1,7 @@
 # auto-ai-blog
 
 AI副業ブログの完全自動運営システム。
-ローカルPCのCLIツール（Claude Code / Gemini CLI / Codex CLI）から定額で動かせます。
+ローカルPCのCLIツール（Codex CLI / Claude Code）から定額で動かせます。
 
 ## 公開サイト
 
@@ -20,22 +20,19 @@ AI副業ブログの完全自動運営システム。
 | **Git** | commit / push | https://git-scm.com |
 | **gh CLI** | GitHub操作（Issue作成等） | https://cli.github.com |
 | **claude CLI** | 記事テキスト生成（優先） | `npm install -g @anthropic-ai/claude-code` |
-| **gemini CLI** | 記事テキスト生成（次点） | `npm install -g @google/gemini-cli` |
+| **Codex CLI** | 記事テキスト生成（優先） | `npm install -g @openai/codex` |
 
 > CLIツールはいずれか1つあれば動きます。両方なければテンプレート記事が生成されます。
 
 ### 環境変数（オプション）
 
 ```bash
-# Gemini で画像生成する場合（無料枠: 1500回/日）
-export GOOGLE_API_KEY="AIza..."
-
-# OpenAI で画像生成する場合（フォールバック）
+# OpenAI Images で画像生成する場合（任意）
 export OPENAI_API_KEY="sk-..."
 ```
 
-> **テキスト生成**は claude / gemini CLI が定額サブスクリプション内で動くため API キー不要。
-> **画像生成**も `GOOGLE_API_KEY` を設定すれば Gemini の無料枠で動きます。
+> **テキスト生成**は Codex CLI のログイン済みセッションで実行します。GitHub Actionsでは `OPENAI_API_KEY` Secret が必要です。
+> **画像生成**は `OPENAI_API_KEY` がある場合だけOpenAI Imagesを使い、未設定または失敗時はプレースホルダー画像を使います。
 > どちらも未設定の場合は 1×1 のプレースホルダー画像が使われます。
 
 ### 実行手順
@@ -72,8 +69,8 @@ bash run-local.sh
 ### テキスト生成（記事本文）
 
 ```
-1. claude --print   ← Claude Code CLI（月額定額）
-2. gemini           ← Gemini CLI（無料）
+1. codex exec       ← Codex CLI（ChatGPTログインまたはActions Secret）
+2. claude --print   ← Claude Code CLI（月額定額）
 3. OpenAI API       ← OPENAI_API_KEY があれば（従量課金・フォールバック）
 4. テンプレート記事  ← すべて失敗した場合
 ```
@@ -81,9 +78,8 @@ bash run-local.sh
 ### 画像生成（ヒーロー画像・記事内画像）
 
 ```
-1. Gemini API       ← GOOGLE_API_KEY があれば（無料枠 1500回/日）
-2. OpenAI API       ← OPENAI_API_KEY があれば（gpt-image-1・フォールバック）
-3. 1×1 PNG モック   ← すべて未設定の場合
+1. OpenAI API       ← OPENAI_API_KEY があれば（gpt-image-1）
+2. 1×1 PNG モック   ← 未設定またはAPI失敗の場合
 ```
 
 ---
@@ -133,15 +129,16 @@ auto-ai-blog/
 │   ├── ceo/run.js
 │   ├── seo/run.js
 │   ├── writer/run.js     # テキスト生成（CLI優先）
-│   ├── designer/run.js   # 画像生成（Gemini → OpenAI → モック）
+│   ├── designer/run.js   # 画像生成（OpenAI → モック）
 │   ├── linker/run.js
 │   ├── editor/run.js
 │   └── analyst/run.js
 ├── _posts/               # 生成された記事（Jekyll）
 ├── assets/images/        # 生成された画像
 ├── .github/workflows/
-│   ├── jekyll-pages.yml  # push → 自動デプロイ（変更不要）
-│   └── daily.yml         # 手動実行用ポストプロセス（AI生成は行わない）
+│   ├── jekyll-pages.yml  # push → 自動デプロイ
+│   ├── generate.yml      # Codex CLIで記事生成（schedule / 手動）
+│   └── daily.yml         # 既存記事の後処理
 └── _config.yml
 ```
 
@@ -163,8 +160,8 @@ auto-ai-blog/
 ## 技術スタック
 
 - **フレームワーク**: Jekyll (GitHub Pages)
-- **記事生成**: Claude Code CLI / Gemini CLI（定額）
-- **画像生成**: Gemini API（無料）
+- **記事生成**: Codex CLI（ChatGPTログイン／Actions Secret）
+- **画像生成**: OpenAI Images API（任意）
 - **デプロイ**: GitHub Actions（push トリガー）
 - **分析**: Google Analytics 4
 

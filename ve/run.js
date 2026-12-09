@@ -76,14 +76,13 @@ function callLocalOllama(prompt) {
 }
 
 /**
- * ローカルCLIでLLMを呼び出す（Codex/Claude/Gemini）
+ * ローカルCLIでLLMを呼び出す（Codex/Claude）
  * 定額サブスクリプション対応
  */
 function callCLI(prompt) {
   const cliTools = [
     { name: "codex", args: ["exec", "-"] },
     { name: "claude", args: ["--print"] },
-    { name: "gemini", args: [] },
   ];
   for (const { name, args } of cliTools) {
     try {
