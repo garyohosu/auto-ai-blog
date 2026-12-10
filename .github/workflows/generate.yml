@@ -1,9 +1,6 @@
 name: Generate daily article
 
 on:
-  schedule:
-    # 07:00 JST (22:00 UTC, previous day)
-    - cron: "0 22 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -22,6 +19,8 @@ concurrency:
 
 jobs:
   generate:
+    # ChatGPT login is available only on the local OpenClaw host.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -1,5 +1,9 @@
 # auto-ai-blog
 
+> 運用設定: 記事生成はローカルのChatGPTログイン済みCodex CLIのみを使用します。
+> 従量課金API・Claudeへのフォールバック・画像生成APIは使用しません。
+> GitHub Actions上の記事生成は停止し、OpenClawの定期ジョブで実行します。
+
 AI副業ブログの完全自動運営システム。
 ローカルPCのCLIツール（Codex CLI / Claude Code）から定額で動かせます。
 

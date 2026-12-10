@@ -15,7 +15,7 @@ const BASE_DIR    = path.join(__dirname, '../..');
 const CONTEXT_FILE = path.join(__dirname, '../context.json');
 const IMAGES_DIR  = path.join(BASE_DIR, 'assets/images');
 // Codex用キーを画像APIへ流用しない。画像生成は専用キーがある場合だけ行う。
-const OPENAI_API_KEY = process.env.OPENAI_IMAGES_API_KEY;
+const OPENAI_API_KEY = undefined; // No usage-based image API in the publishing pipeline.
 
 function log(msg) { console.log(`[Designer Agent] ${msg}`); }
 

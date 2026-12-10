@@ -35,8 +35,10 @@ const SOUL_MD = path.join(__dirname, 'soul.md');
 const POSTS_DIR = path.join(ROOT_DIR, '_posts');
 
 // OpenAI API configuration (if available)
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-const REQUIRE_CODEX = process.env.REQUIRE_CODEX === 'true';
+delete process.env.OPENAI_API_KEY;
+delete process.env.CODEX_API_KEY;
+const OPENAI_API_KEY = undefined;
+const REQUIRE_CODEX = true;
 const USE_MOCK = false; // Always try LLM (CLI tools or API), fall back to mock on failure
 
 // CLI execution helper
@@ -47,9 +49,10 @@ const { execSync } = require('child_process');
  * 定額サブスクリプション対応・API費用不要
  */
 function callCLI(prompt) {
+  const login = execSync('codex login status 2>&1', { encoding: 'utf8' });
+  if (!/logged in using chatgpt/i.test(login)) throw new Error('Codex must be logged in using ChatGPT');
   const cliTools = [
     { name: 'codex', args: ['exec', '-'] },
-    { name: 'claude', args: ['--print'] },
   ];
 
   for (const { name, args } of cliTools) {

@@ -12,7 +12,10 @@ const http = require("http");
 const ROOT = path.resolve(__dirname, "..");
 const VE = path.join(ROOT, "ve");
 const POSTS = path.join(ROOT, "_posts");
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
+// This publishing pipeline never uses usage-based API credentials.
+delete process.env.OPENAI_API_KEY;
+delete process.env.CODEX_API_KEY;
+const OPENAI_API_KEY = "";
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "phi3:mini";
 
 const { execSync } = require("child_process");
@@ -82,7 +85,6 @@ function callLocalOllama(prompt) {
 function callCLI(prompt) {
   const cliTools = [
     { name: "codex", args: ["exec", "-"] },
-    { name: "claude", args: ["--print"] },
   ];
   for (const { name, args } of cliTools) {
     try {
@@ -533,22 +535,9 @@ async function generateArticleWithLLM(keyword) {
 
 本文のみを出力してください。`;
 
-  // 1. ローカルOllama（無料）を優先
-  try {
-    return await callLocalOllama(prompt);
-  } catch (localErr) {
-    console.log(`[llm] local ollama unavailable: ${localErr.message}`);
-  }
-
-  // 2. ローカルCLI（定額）
-  try {
-    return callCLI(prompt);
-  } catch (cliErr) {
-    console.log(`[llm] CLI unavailable: ${cliErr.message}`);
-  }
-
-  // 3. OpenAI API（最終フォールバック）
-  return await callOpenAI(prompt);
+  const login = execSync("codex login status 2>&1", { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  if (!/logged in using chatgpt/i.test(login)) throw new Error("Codex must be logged in using ChatGPT");
+  return callCLI(prompt);
 }
 
 // ---------------------------------------------------------------------------
