@@ -1,6 +1,6 @@
 # state
 - phase: publishing
-- today_objective: publish "AIで属人化を防ぐナレッジ継承術｜退職・異動前にやるべき記録の仕組み"
+- today_objective: publish "AIでSaaS利用監査を軽くする方法｜使われていない契約を洗い出してコストを削る"
 - focus_cluster: ai-tools
 - blockers: -
-- next_run: publish article: ai-saas-usage-audit
+- next_run: publish article: ai-asset-inventory-automation
