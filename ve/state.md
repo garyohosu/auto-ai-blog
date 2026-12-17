@@ -1,6 +1,6 @@
 # state
 - phase: publishing
-- today_objective: publish "AIでIT資産台帳を自動更新する方法｜端末・アカウント・契約情報を一元化"
+- today_objective: publish "AIで経営向けステータス報告を自動化する方法｜現場ログから役員向け要約を作る"
 - focus_cluster: ai-tools
 - blockers: -
-- next_run: publish article: ai-executive-status-reporting
+- next_run: publish article: ai-ops-capacity-planning
