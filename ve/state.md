@@ -1,6 +1,6 @@
 # state
 - phase: publishing
-- today_objective: publish "AIで経営向けステータス報告を自動化する方法｜現場ログから役員向け要約を作る"
+- today_objective: publish "AIで運用キャパシティ計画を立てる方法｜問い合わせ量と担当負荷を先読みする"
 - focus_cluster: ai-tools
 - blockers: -
-- next_run: publish article: ai-ops-capacity-planning
+- next_run: publish article: ai-service-catalog-builder
