@@ -1,6 +1,6 @@
 # state
 - phase: publishing
-- today_objective: publish "AIで運用キャパシティ計画を立てる方法｜問い合わせ量と担当負荷を先読みする"
+- today_objective: publish "AIサービスカタログ構築ガイド｜社内サービス一覧を更新し続ける仕組み"
 - focus_cluster: ai-tools
 - blockers: -
-- next_run: publish article: ai-service-catalog-builder
+- next_run: publish article: ai-compliance-evidence-tracking
